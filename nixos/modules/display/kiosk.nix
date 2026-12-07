@@ -1,4 +1,4 @@
-{ pkgs, ... }:
+{ pkgs, constants, ... }:
 {
   users.users.kiosk = {
     isNormalUser = true;
@@ -29,7 +29,7 @@
     '';
 
     script = ''
-      ${pkgs.firefox}/bin/firefox --kiosk "https://hub.nhdhopehouseguthrie.org"
+      ${pkgs.firefox}/bin/firefox --kiosk constants.kioskBrowserUrl
     '';
 
     serviceConfig = {
@@ -46,7 +46,7 @@
       DisableTelemetryUpload = true;
 
       Homepage = {
-        URL = "https://hub.nhdhopehouseguthrie.org";
+        URL = constants.kioskBrowserUrl;
         Locked = true;
         StartPage = "homepage";
       };
