@@ -23,18 +23,18 @@
       Autolock=false
       LockOnResume=false
     '';
+    
+    "xdg/powerdevilrc".text = ''
+      [AC][$i]
 
-    "xdg/powermanagementprofilesrc".text = ''
-      [AC][DimDisplay]
-      idleTimeoutWhenCharged=0
+      [AC][Display][$i]
+      DimDisplayIdleTimeoutSec=-1
+      TurnOffDisplayIdleTimeoutSec=-1
+      TurnOffDisplayWhenLockedSec=-1
 
-      [AC][DPMSControl]
-      idleTimeoutWhenCharged=0
-
-      [AC][SuspendSession]
-      idleTimeoutWhenCharged=0
-      suspendThenHibernate=false
-      suspendType=1
+      [AC][SuspendAndShutdown][$i]
+      AutoSuspendAction=0
+      AutoSuspendIdleTimeoutSec=-1
     '';
   };
 }
