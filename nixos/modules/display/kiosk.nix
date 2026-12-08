@@ -29,7 +29,7 @@
     '';
 
     script = ''
-      ${pkgs.firefox}/bin/firefox --kiosk constants.kioskBrowserUrl
+      ${pkgs.firefox}/bin/firefox --kiosk ${constants.kioskBrowserUrl}
     '';
 
     serviceConfig = {
