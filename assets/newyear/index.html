@@ -1,586 +1,661 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>New Year 2027 | Hope House Guthrie</title>
-  </head>
-  <body>
+
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            min-height: 100vh;
+            background: radial-gradient(ellipse at center, #182e50, #030711 80%);
+            color: #ffffff;
+            font-family: Arial, sans-serif;
+            overflow: hidden;
+        }
+
+        #fireworks {
+            position: fixed;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .display {
+            position: relative;
+            z-index: 1;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            gap: 2.4vh;
+            padding: 3vh 4vw;
+        }
+
+        header {
+            color: #e8c76b;
+            text-transform: uppercase;
+            letter-spacing: 0.4em;
+            font-size: clamp(12px, 1.5vw, 28px);
+        }
+
+        h1 {
+            font-size: clamp(20px, 3vw, 60px);
+            font-weight: 300;
+        }
+
+        .year {
+            font-family: Georgia, serif;
+            font-size: clamp(80px, 18vw, 350px);
+            line-height: 1;
+            font-weight: bold;
+            background: linear-gradient(
+                180deg, #fff5c4, #e8c76b, #b8860b
+            );
+            background-clip: text;
+            -webkit-background-clip: text;
+            color: transparent;
+            filter: drop-shadow(0 0 30px #d4af3740);
+        }
+
+        #countdown-label {
+            width: 100%;
+            text-align: center;
+            color: #e8c76b;
+            text-transform: uppercase;
+            letter-spacing: 0.25em;
+            font-size: clamp(24px, 3vw, 56px);
+            font-weight: 600;
+            line-height: 1.2;
+            margin: -1vh 0;
+            padding-left: 0.25em;
+        }
+
+        #countdown {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 2vw;
+        }
+
+        .time-box {
+            min-width: 16vw;
+            padding: 2vh 2vw;
+            border: 1px solid #d4af3770;
+            border-radius: 16px;
+            background: #ffffff08;
+            box-shadow: 0 0 30px #d4af3710;
+        }
+
+        .time-box span {
+            font-size: clamp(28px, 6vw, 120px);
+            font-weight: bold;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .time-box p {
+            color: #e8c76b;
+            text-transform: uppercase;
+            letter-spacing: 0.2em;
+            font-size: clamp(10px, 1.2vw, 24px);
+        }
+
+        #message {
+            font-family: Georgia, serif;
+            font-style: italic;
+            font-size: clamp(16px, 2.2vw, 44px);
+            color: #e6e6e6;
+        }
+
+        footer {
+            color: #d4af37;
+            text-transform: uppercase;
+            letter-spacing: 0.4em;
+            font-size: clamp(10px, 1vw, 20px);
+        }
+
+        /* Hope House Ball Drop */
+
+        #ball-drop {
+            display: none;
+            position: relative;
+            height: 48vh;
+            width: 24vw;
+            --ball-size: clamp(70px, 13vh, 150px);
+            --drop-progress: 0;
+        }
+
+        #ball-drop::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            bottom: 0;
+            left: 50%;
+            width: 4px;
+            background: linear-gradient(#ffffff30, #d4af37);
+        }
+
+        #ball-drop::after {
+            content: "";
+            position: absolute;
+            bottom: 0;
+            left: 20%;
+            width: 60%;
+            height: 5px;
+            border-radius: 5px;
+            background: #d4af37;
+            box-shadow: 0 0 25px #d4af37;
+        }
+
+        #drop-ball {
+            position: absolute;
+            z-index: 1;
+            top: calc(var(--drop-progress) * (100% - var(--ball-size)));
+            left: 50%;
+            transform: translateX(-50%);
+            width: var(--ball-size);
+            height: var(--ball-size);
+            border-radius: 50%;
+            background:
+                repeating-conic-gradient(
+                    #ffffff30 0deg 15deg,
+                    transparent 15deg 30deg
+                ),
+                radial-gradient(
+                    circle at 30% 25%,
+                    #fff9df,
+                    #e8c76b,
+                    #9c751c
+                );
+            box-shadow:
+                0 0 30px #e8c76b,
+                0 0 70px #d4af3760,
+                inset 0 0 15px #ffffff80;
+            transition: top 250ms linear;
+        }
+
+        .final-countdown .year,
+        .final-countdown #countdown-label,
+        .celebrating #countdown-label {
+            display: none;
+        }
+
+        .final-countdown #ball-drop {
+            display: block;
+        }
+
+        .final-countdown #countdown {
+            width: 75vw;
+            grid-template-columns: 1fr 1fr;
+            align-items: center;
+            justify-items: center;
+        }
+
+        .final-countdown .time-box:not(:last-child) {
+            display: none;
+        }
+
+        .final-countdown .time-box {
+            border: none;
+            background: transparent;
+            box-shadow: none;
+        }
+
+        .final-countdown #seconds {
+            font-size: clamp(100px, 38vh, 450px);
+            line-height: 1;
+            color: #e8c76b;
+            text-shadow: 0 0 60px #d4af3780;
+        }
+
+        .final-countdown .time-box p {
+            display: none;
+        }
+
+        /* New Year's Celebration */
+
+        @keyframes celebrationEntrance {
+            from {
+                opacity: 0;
+                transform: scale(0.75);
+            }
+
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        .celebrating #headline {
+            font-size: clamp(40px, 7vw, 140px);
+            color: #fff5c4;
+            animation: celebrationEntrance 1s ease-out both;
+        }
+
+        .celebrating .year {
+            animation: celebrationEntrance 1.5s ease-out both;
+        }
+
+        .celebrating #message {
+            animation: celebrationEntrance 2s ease-out both;
+        }
+    </style>
+</head>
+
+<body>
+
     <canvas id="fireworks"></canvas>
 
     <main class="display">
-      <header>Hope House Guthrie</header>
 
-      <h1 id="headline">A New Year. A New Beginning.</h1>
-      <div class="year">2027</div>
-      <p id="countdown-label">Begins in</p>
+        <header>Hope House Guthrie</header>
 
-      <section id="countdown">
-        <div id="ball-drop">
-          <div id="drop-ball"></div>
-        </div>
-        <div class="time-box">
-          <span id="days">00</span>
-          <p>Days</p>
-        </div>
+        <h1 id="headline">A New Year. A New Beginning.</h1>
 
-        <div class="time-box">
-          <span id="hours">00</span>
-          <p>Hours</p>
-        </div>
+        <div class="year">2027</div>
 
-        <div class="time-box">
-          <span id="minutes">00</span>
-          <p>Minutes</p>
-        </div>
+        <p id="countdown-label">Begins in</p>
 
-        <div class="time-box">
-          <span id="seconds">00</span>
-          <p>Seconds</p>
-        </div>
-      </section>
+        <section id="countdown">
 
-      <p id="message">Your story is still being written.</p>
+            <div id="ball-drop">
+                <div id="drop-ball"></div>
+            </div>
 
-      <footer>Faith · Hope · Love</footer>
+            <div class="time-box">
+                <span id="days">00</span>
+                <p>Days</p>
+            </div>
+
+            <div class="time-box">
+                <span id="hours">00</span>
+                <p>Hours</p>
+            </div>
+
+            <div class="time-box">
+                <span id="minutes">00</span>
+                <p>Minutes</p>
+            </div>
+
+            <div class="time-box">
+                <span id="seconds">00</span>
+                <p>Seconds</p>
+            </div>
+
+        </section>
+
+        <p id="message">Your story is still being written.</p>
+
+        <footer>Faith · Hope · Love</footer>
+
     </main>
 
-    <style>
-      * {
-        box-sizing: border-box;
-        margin: 0;
-        padding: 0;
-      }
-
-      body {
-        min-height: 100vh;
-        background: radial-gradient(ellipse at center, #182e50, #030711 80%);
-        color: #ffffff;
-        font-family: Arial, sans-serif;
-        overflow: hidden;
-      }
-
-      #fireworks {
-        position: fixed;
-        inset: 0;
-        width: 100%;
-        height: 100%;
-        pointer-events: none;
-        z-index: 0;
-      }
-
-      .display {
-        position: relative;
-        z-index: 1;
-        min-height: 100vh;
-        display: flex;
-        flex-direction: column;
-        justify-content: center;
-        align-items: center;
-        text-align: center;
-        gap: 3vh;
-        padding: 3vh 4vw;
-      }
-
-      header {
-        color: #e8c76b;
-        text-transform: uppercase;
-        letter-spacing: 0.4em;
-        font-size: clamp(12px, 1.5vw, 28px);
-      }
-
-      h1 {
-        font-size: clamp(20px, 3vw, 60px);
-        font-weight: 300;
-      }
-
-      .year {
-        font-family: Georgia, serif;
-        font-size: clamp(80px, 18vw, 350px);
-        line-height: 1;
-        font-weight: bold;
-        background: linear-gradient(180deg, #fff5c4, #e8c76b, #b8860b);
-        background-clip: text;
-        -webkit-background-clip: text;
-        color: transparent;
-        filter: drop-shadow(0 0 30px #d4af3740);
-      }
-
-      #countdown-label {
-        width: 100%;
-        text-align: center;
-        color: #e8c76b;
-        text-transform: uppercase;
-        letter-spacing: 0.25em;
-        font-size: clamp(24px, 3vw, 56px);
-        font-weight: 600;
-        line-height: 1.2;
-        margin: -1vh 0;
-        padding-left: 0.25em;
-      }
-
-      .time-box {
-        min-width: 16vw;
-        padding: 2vh 2vw;
-        border: 1px solid #d4af3770;
-        border-radius: 16px;
-        background: #ffffff08;
-        box-shadow: 0 0 30px #d4af3710;
-      }
-
-      .time-box span {
-        font-size: clamp(28px, 6vw, 120px);
-        font-weight: bold;
-        font-variant-numeric: tabular-nums;
-      }
-
-      .time-box p {
-        color: #e8c76b;
-        text-transform: uppercase;
-        letter-spacing: 0.2em;
-        font-size: clamp(10px, 1.2vw, 24px);
-      }
-
-      #message {
-        font-family: Georgia, serif;
-        font-style: italic;
-        font-size: clamp(16px, 2.2vw, 44px);
-        color: #e6e6e6;
-      }
-
-      footer {
-        color: #d4af37;
-        text-transform: uppercase;
-        letter-spacing: 0.4em;
-        font-size: clamp(10px, 1vw, 20px);
-      }
-
-      #fullscreen {
-        position: fixed;
-        bottom: 20px;
-        right: 20px;
-        z-index: 2;
-        padding: 10px 18px;
-        color: #e8c76b;
-        background: #080e1c;
-        border: 1px solid #d4af37;
-        border-radius: 8px;
-        cursor: pointer;
-      }
-
-      :fullscreen #fullscreen {
-        display: none;
-      }
-
-      /* Hope House Ball Drop */
-      #ball-drop {
-        display: none;
-        position: relative;
-        height: 48vh;
-        width: 24vw;
-        --ball-size: clamp(70px, 13vh, 150px);
-        --drop-progress: 0;
-      }
-
-      #ball-drop::before {
-        content: "";
-        position: absolute;
-        top: 0;
-        bottom: 0;
-        left: 50%;
-        width: 4px;
-        background: linear-gradient(#ffffff30, #d4af37);
-      }
-
-      #ball-drop::after {
-        content: "";
-        position: absolute;
-        bottom: 0;
-        left: 20%;
-        width: 60%;
-        height: 5px;
-        border-radius: 5px;
-        background: #d4af37;
-        box-shadow: 0 0 25px #d4af37;
-      }
-
-      #drop-ball {
-        position: absolute;
-        z-index: 1;
-        top: calc(var(--drop-progress) * (100% - var(--ball-size)));
-        left: 50%;
-        transform: translateX(-50%);
-        width: var(--ball-size);
-        height: var(--ball-size);
-        border-radius: 50%;
-        background:
-          repeating-conic-gradient(
-            #ffffff30 0deg 15deg,
-            transparent 15deg 30deg
-          ),
-          radial-gradient(circle at 30% 25%, #fff9df, #e8c76b, #9c751c);
-        box-shadow:
-          0 0 30px #e8c76b,
-          0 0 70px #d4af3760,
-          inset 0 0 15px #ffffff80;
-        transition: top 250ms linear;
-      }
-
-      .final-countdown .year {
-        display: none;
-      }
-
-      .final-countdown #ball-drop {
-        display: block;
-      }
-
-      .final-countdown #countdown {
-        width: 75vw;
-        grid-template-columns: 1fr 1fr;
-        align-items: center;
-        justify-items: center;
-      }
-
-      .final-countdown .time-box:not(:last-child) {
-        display: none;
-      }
-
-      .final-countdown .time-box {
-        border: none;
-        background: transparent;
-        box-shadow: none;
-      }
-
-      .final-countdown #seconds {
-        font-size: clamp(100px, 38vh, 450px);
-        line-height: 1;
-        color: #e8c76b;
-        text-shadow: 0 0 60px #d4af3780;
-      }
-
-      .final-countdown .time-box p {
-        display: none;
-      }
-
-      .celebrating #headline {
-        font-size: clamp(40px, 7vw, 140px);
-        color: #fff5c4;
-      }
-
-      @keyframes celebrationEntrance {
-        from {
-          opacity: 0;
-          transform: scale(0.75);
-        }
-
-        to {
-          opacity: 1;
-          transform: scale(1);
-        }
-      }
-
-      .celebrating #headline {
-        animation: celebrationEntrance 1s ease-out both;
-      }
-
-      .celebrating .year {
-        animation: celebrationEntrance 1.5s ease-out both;
-      }
-
-      .celebrating #message {
-        animation: celebrationEntrance 2s ease-out both;
-      }
-
-      #countdown-label {
-        color: #e8c76b;
-        text-transform: uppercase;
-        letter-spacing: 0.35em;
-        font-size: clamp(14px, 1.8vw, 32px);
-        margin: -1.5vh 0;
-      }
-
-      .final-countdown #countdown-label,
-      .celebrating #countdown-label {
-        display: none;
-      }
-    </style>
     <script>
-      // Midnight on January 1, 2027, in Oklahoma (CST).
-      // Enable test mode with ?demo=1 in the URL
-      const demoMode =
-        new URLSearchParams(window.location.search).get("demo") === "1";
 
-      const newYear = demoMode
-        ? Date.now() + 15000
-        : new Date("2027-01-01T00:00:00-06:00").getTime();
+        // New Year date and test mode
 
-      if (demoMode) {
-        document.querySelector("header").textContent =
-          "Hope House Guthrie — TEST MODE";
-      }
+        const demoMode =
+            new URLSearchParams(window.location.search).get("demo") === "1";
 
-      function updateCountdown() {
-        const now = Date.now();
-        const remaining = newYear - now;
+        const newYear = demoMode
+            ? Date.now() + 15000
+            : new Date("2027-01-01T00:00:00-06:00").getTime();
 
-        if (remaining <= 0) {
-          document.getElementById("headline").textContent = "Happy New Year!";
-          document.getElementById("countdown").style.display = "none";
-          document.getElementById("message").textContent =
-            "May 2027 bring you renewed faith, strength, and hope.";
-
-          document.body.classList.remove("final-countdown");
-          document.body.classList.add("celebrating");
-          return;
+        if (demoMode) {
+            document.querySelector("header").textContent =
+                "Hope House Guthrie — TEST MODE";
         }
 
-        const totalSeconds = Math.ceil(remaining / 1000);
+        // Countdown
 
-        // Final 10-second ball drop
-        if (remaining <= 10000) {
-          document.body.classList.add("final-countdown");
+        function updateCountdown() {
+            const remaining = newYear - Date.now();
 
-          const progress = Math.min(1, (10000 - remaining) / 10000);
+            if (remaining <= 0) {
+                if (!document.body.classList.contains("celebrating")) {
+                    document.getElementById("headline").textContent =
+                        "Happy New Year!";
 
-          document
-            .getElementById("ball-drop")
-            .style.setProperty("--drop-progress", progress);
+                    document.getElementById("countdown").style.display =
+                        "none";
 
-          document.getElementById("headline").textContent =
-            "The Final Countdown";
+                    document.getElementById("message").textContent =
+                        "May 2027 bring you renewed faith, strength, and hope.";
 
-          document.getElementById("seconds").textContent = totalSeconds;
+                    document.body.classList.remove("final-countdown");
+                    document.body.classList.add("celebrating");
+                }
 
-          document.getElementById("message").textContent =
-            "A new chapter begins...";
-
-          return;
-        }
-
-        const days = Math.floor(totalSeconds / 86400);
-        const hours = Math.floor((totalSeconds % 86400) / 3600);
-        const minutes = Math.floor((totalSeconds % 3600) / 60);
-        const seconds = totalSeconds % 60;
-
-        document.getElementById("days").textContent = String(days).padStart(
-          2,
-          "0",
-        );
-
-        document.getElementById("hours").textContent = String(hours).padStart(
-          2,
-          "0",
-        );
-
-        document.getElementById("minutes").textContent = String(
-          minutes,
-        ).padStart(2, "0");
-
-        document.getElementById("seconds").textContent = String(
-          seconds,
-        ).padStart(2, "0");
-      }
-
-      updateCountdown();
-      setInterval(updateCountdown, 250);
-
-      // Animated stars and fireworks
-      const canvas = document.getElementById("fireworks");
-      const ctx = canvas.getContext("2d");
-
-      let stars = [];
-      let particles = [];
-      let confetti = [];
-
-      const colors = [
-        "#FFD700",
-        "#FFF5C4",
-        "#FFFFFF",
-        "#60A5FA",
-        "#F472B6",
-        "#A78BFA",
-        "#34D399",
-        "#FB923C",
-      ];
-
-      function resizeCanvas() {
-        canvas.width = window.innerWidth;
-        canvas.height = window.innerHeight;
-
-        stars = Array.from({ length: 100 }, () => ({
-          x: Math.random() * canvas.width,
-          y: Math.random() * canvas.height,
-          radius: Math.random() * 1.8 + 0.4,
-          phase: Math.random() * Math.PI * 2,
-        }));
-      }
-
-      window.addEventListener("resize", resizeCanvas);
-      resizeCanvas();
-
-      function createFirework(
-        xPosition = Math.random() < 0.5 ? 0.15 : 0.85,
-        yPosition = 0.15 + Math.random() * 0.4,
-      ) {
-        const x = canvas.width * xPosition;
-        const y = canvas.height * yPosition;
-
-        const color = colors[Math.floor(Math.random() * colors.length)];
-        const scale = Math.min(canvas.width, canvas.height) / 900;
-
-        for (let i = 0; i < 110; i++) {
-          const angle = Math.random() * Math.PI * 2;
-          const speed = (Math.random() * 6 + 2) * scale;
-
-          particles.push({
-            x,
-            y,
-            vx: Math.cos(angle) * speed,
-            vy: Math.sin(angle) * speed,
-            life: 1,
-            color,
-          });
-        }
-      }
-
-      let lastFirework = 0;
-      let celebrationStarted = false;
-      let lastFrame = performance.now();
-
-      function animate(time) {
-        const delta = Math.min((time - lastFrame) / 16.67, 2);
-        lastFrame = time;
-
-        ctx.clearRect(0, 0, canvas.width, canvas.height);
-
-        // Twinkling stars
-        stars.forEach((star) => {
-          ctx.globalAlpha =
-            0.3 + 0.6 * (0.5 + 0.5 * Math.sin(time / 900 + star.phase));
-
-          ctx.fillStyle = "#FFFFFF";
-          ctx.beginPath();
-          ctx.arc(star.x, star.y, star.radius, 0, Math.PI * 2);
-          ctx.fill();
-        });
-
-        // Grand midnight fireworks finale
-        const celebrating = document.body.classList.contains("celebrating");
-
-        const grandFinale = celebrating && Date.now() - newYear < 60000;
-
-        if (grandFinale && !celebrationStarted) {
-          celebrationStarted = true;
-
-          createFirework(0.1, 0.35);
-          createFirework(0.3, 0.2);
-          createFirework(0.5, 0.15);
-          createFirework(0.7, 0.2);
-          createFirework(0.9, 0.35);
-
-          lastFirework = time;
-        }
-
-        if (
-          grandFinale &&
-          time - lastFirework > 750 &&
-          particles.length < 700
-        ) {
-          createFirework(0.1 + Math.random() * 0.3, 0.2 + Math.random() * 0.25);
-          createFirework(0.6 + Math.random() * 0.3, 0.2 + Math.random() * 0.25);
-
-          lastFirework = time;
-        }
-
-        // Animate firework particles
-        particles.forEach((particle) => {
-          ctx.globalAlpha = Math.max(0, particle.life);
-          ctx.strokeStyle = particle.color;
-          ctx.lineWidth = 2;
-
-          ctx.beginPath();
-          ctx.moveTo(particle.x, particle.y);
-
-          particle.x += particle.vx * delta;
-          particle.y += particle.vy * delta;
-          particle.vy += 0.035 * delta;
-          particle.life -= 0.008 * delta;
-
-          ctx.lineTo(particle.x, particle.y);
-          ctx.stroke();
-        });
-
-        particles = particles.filter((particle) => particle.life > 0);
-
-        // Golden celebration confetti
-        if (grandFinale) {
-          if (confetti.length === 0) {
-            confetti = Array.from({ length: 150 }, () => ({
-              x: Math.random() * canvas.width,
-              y: -Math.random() * canvas.height,
-              speed: Math.random() * 3 + 1,
-              size: Math.random() * 8 + 4,
-              phase: Math.random() * Math.PI * 2,
-              color: Math.random() < 0.5 ? "#FFD700" : "#FFF5C4",
-            }));
-          }
-
-          confetti.forEach((piece) => {
-            piece.y += piece.speed * delta;
-            piece.x += Math.sin(time / 500 + piece.phase) * delta;
-
-            if (piece.y > canvas.height) {
-              piece.y = -20;
-              piece.x = Math.random() * canvas.width;
+                return;
             }
 
-            ctx.globalAlpha = 0.8;
-            ctx.fillStyle = piece.color;
+            const totalSeconds = Math.ceil(remaining / 1000);
 
-            const width = Math.max(
-              2,
-              Math.abs(Math.sin(time / 250 + piece.phase)) * piece.size,
+            // Final 10-second ball drop
+
+            if (remaining <= 10000) {
+                document.body.classList.add("final-countdown");
+
+                const progress = Math.min(
+                    1,
+                    (10000 - remaining) / 10000
+                );
+
+                document.getElementById("ball-drop").style.setProperty(
+                    "--drop-progress",
+                    progress
+                );
+
+                document.getElementById("headline").textContent =
+                    "The Final Countdown";
+
+                document.getElementById("seconds").textContent =
+                    totalSeconds;
+
+                document.getElementById("message").textContent =
+                    "A new chapter begins...";
+
+                return;
+            }
+
+            const days = Math.floor(totalSeconds / 86400);
+
+            const hours = Math.floor(
+                (totalSeconds % 86400) / 3600
             );
 
-            ctx.fillRect(piece.x, piece.y, width, piece.size);
-          });
-        } else {
-          confetti = [];
+            const minutes = Math.floor(
+                (totalSeconds % 3600) / 60
+            );
+
+            const seconds = totalSeconds % 60;
+
+            document.getElementById("days").textContent =
+                String(days).padStart(2, "0");
+
+            document.getElementById("hours").textContent =
+                String(hours).padStart(2, "0");
+
+            document.getElementById("minutes").textContent =
+                String(minutes).padStart(2, "0");
+
+            document.getElementById("seconds").textContent =
+                String(seconds).padStart(2, "0");
         }
 
-        ctx.globalAlpha = 1;
-        requestAnimationFrame(animate);
-      }
+        updateCountdown();
+        setInterval(updateCountdown, 250);
 
-      requestAnimationFrame(animate);
+        // Animated stars, fireworks and confetti
 
-      // Rotating inspirational messages
-      const messages = [
-        "Your story is still being written.",
-        "Your past does not define your future.",
-        "Every day is another opportunity to begin again.",
-        "With God, all things are possible.",
-        "Progress, not perfection.",
-        "You are loved. You matter. You have purpose.",
-        "One day at a time.",
-        "The best chapters of your story may still be ahead.",
-        "Let faith be bigger than fear.",
-        "There is always hope.",
-      ];
+        const canvas = document.getElementById("fireworks");
+        const ctx = canvas.getContext("2d");
 
-      let messageIndex = 0;
+        let stars = [];
+        let particles = [];
+        let confetti = [];
 
-      setInterval(() => {
-        if (
-          !document.body.classList.contains("celebrating") &&
-          !document.body.classList.contains("final-countdown")
+        const colors = [
+            "#FFD700",
+            "#FFF5C4",
+            "#FFFFFF",
+            "#60A5FA",
+            "#F472B6",
+            "#A78BFA",
+            "#34D399",
+            "#FB923C"
+        ];
+
+        function resizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+
+            stars = Array.from({ length: 100 }, () => ({
+                x: Math.random() * canvas.width,
+                y: Math.random() * canvas.height,
+                radius: Math.random() * 1.8 + 0.4,
+                phase: Math.random() * Math.PI * 2
+            }));
+        }
+
+        window.addEventListener("resize", resizeCanvas);
+        resizeCanvas();
+
+        // Firework generator
+
+        function createFirework(
+            xPosition = Math.random() < 0.5 ? 0.15 : 0.85,
+            yPosition = 0.15 + Math.random() * 0.4
         ) {
-          messageIndex = (messageIndex + 1) % messages.length;
+            const x = canvas.width * xPosition;
+            const y = canvas.height * yPosition;
 
-          document.getElementById("message").textContent =
-            messages[messageIndex];
+            const color =
+                colors[Math.floor(Math.random() * colors.length)];
+
+            const scale =
+                Math.min(canvas.width, canvas.height) / 900;
+
+            for (let i = 0; i < 110; i++) {
+                const angle = Math.random() * Math.PI * 2;
+                const speed = (Math.random() * 6 + 2) * scale;
+
+                particles.push({
+                    x,
+                    y,
+                    vx: Math.cos(angle) * speed,
+                    vy: Math.sin(angle) * speed,
+                    life: 1,
+                    color
+                });
+            }
         }
-      }, 12000);
+
+        let lastFirework = 0;
+        let celebrationStarted = false;
+        let lastFrame = performance.now();
+
+        function animate(time) {
+
+            const delta = Math.min(
+                (time - lastFrame) / 16.67,
+                2
+            );
+
+            lastFrame = time;
+
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            // Twinkling stars
+
+            stars.forEach(star => {
+
+                ctx.globalAlpha =
+                    0.3 + 0.6 *
+                    (0.5 + 0.5 * Math.sin(time / 900 + star.phase));
+
+                ctx.fillStyle = "#FFFFFF";
+
+                ctx.beginPath();
+
+                ctx.arc(
+                    star.x,
+                    star.y,
+                    star.radius,
+                    0,
+                    Math.PI * 2
+                );
+
+                ctx.fill();
+            });
+
+            // Grand midnight fireworks finale
+
+            const celebrating =
+                document.body.classList.contains("celebrating");
+
+            const grandFinale =
+                celebrating && Date.now() - newYear < 60000;
+
+            if (grandFinale && !celebrationStarted) {
+
+                celebrationStarted = true;
+
+                createFirework(0.10, 0.35);
+                createFirework(0.30, 0.20);
+                createFirework(0.50, 0.15);
+                createFirework(0.70, 0.20);
+                createFirework(0.90, 0.35);
+
+                lastFirework = time;
+            }
+
+            if (
+                grandFinale &&
+                time - lastFirework > 750 &&
+                particles.length < 700
+            ) {
+
+                createFirework(
+                    0.10 + Math.random() * 0.30,
+                    0.20 + Math.random() * 0.25
+                );
+
+                createFirework(
+                    0.60 + Math.random() * 0.30,
+                    0.20 + Math.random() * 0.25
+                );
+
+                lastFirework = time;
+            }
+
+            // Animate firework particles
+
+            particles.forEach(particle => {
+
+                ctx.globalAlpha = Math.max(0, particle.life);
+                ctx.strokeStyle = particle.color;
+                ctx.lineWidth = 2;
+
+                ctx.beginPath();
+                ctx.moveTo(particle.x, particle.y);
+
+                particle.x += particle.vx * delta;
+                particle.y += particle.vy * delta;
+                particle.vy += 0.035 * delta;
+                particle.life -= 0.008 * delta;
+
+                ctx.lineTo(particle.x, particle.y);
+                ctx.stroke();
+            });
+
+            particles = particles.filter(
+                particle => particle.life > 0
+            );
+
+            // Falling gold confetti
+
+            if (grandFinale) {
+
+                if (confetti.length === 0) {
+
+                    confetti = Array.from({ length: 150 }, () => ({
+                        x: Math.random() * canvas.width,
+                        y: -Math.random() * canvas.height,
+                        speed: Math.random() * 3 + 1,
+                        size: Math.random() * 8 + 4,
+                        phase: Math.random() * Math.PI * 2,
+                        color: Math.random() < 0.5
+                            ? "#FFD700"
+                            : "#FFF5C4"
+                    }));
+                }
+
+                confetti.forEach(piece => {
+
+                    piece.y += piece.speed * delta;
+
+                    piece.x +=
+                        Math.sin(time / 500 + piece.phase) * delta;
+
+                    if (piece.y > canvas.height) {
+                        piece.y = -20;
+                        piece.x = Math.random() * canvas.width;
+                    }
+
+                    ctx.globalAlpha = 0.8;
+                    ctx.fillStyle = piece.color;
+
+                    const width = Math.max(
+                        2,
+                        Math.abs(
+                            Math.sin(time / 250 + piece.phase)
+                        ) * piece.size
+                    );
+
+                    ctx.fillRect(
+                        piece.x,
+                        piece.y,
+                        width,
+                        piece.size
+                    );
+                });
+
+            } else {
+
+                confetti = [];
+            }
+
+            ctx.globalAlpha = 1;
+
+            requestAnimationFrame(animate);
+        }
+
+        requestAnimationFrame(animate);
+
+        // Rotating inspirational messages
+
+        const messages = [
+            "Your story is still being written.",
+            "Your past does not define your future.",
+            "Every day is another opportunity to begin again.",
+            "With God, all things are possible.",
+            "Progress, not perfection.",
+            "You are loved. You matter. You have purpose.",
+            "One day at a time.",
+            "The best chapters of your story may still be ahead.",
+            "Let faith be bigger than fear.",
+            "There is always hope."
+        ];
+
+        let messageIndex = 0;
+
+        setInterval(() => {
+
+            if (
+                !document.body.classList.contains("celebrating") &&
+                !document.body.classList.contains("final-countdown")
+            ) {
+
+                messageIndex =
+                    (messageIndex + 1) % messages.length;
+
+                document.getElementById("message").textContent =
+                    messages[messageIndex];
+            }
+
+        }, 12000);
+
     </script>
-  </body>
+
+</body>
 </html>
