@@ -13,6 +13,7 @@
 
       <h1 id="headline">A New Year. A New Beginning.</h1>
       <div class="year">2027</div>
+      <p id="countdown-label">Begins in</p>
 
       <section id="countdown">
         <div id="ball-drop">
@@ -281,6 +282,19 @@
 
       .celebrating #message {
         animation: celebrationEntrance 2s ease-out both;
+      }
+
+      #countdown-label {
+        color: #e8c76b;
+        text-transform: uppercase;
+        letter-spacing: 0.35em;
+        font-size: clamp(14px, 1.8vw, 32px);
+        margin: -1.5vh 0;
+      }
+
+      .final-countdown #countdown-label,
+      .celebrating #countdown-label {
+        display: none;
       }
     </style>
     <script>
