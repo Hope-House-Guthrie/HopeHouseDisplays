@@ -5,7 +5,7 @@
       address = "192.168.2.149";
     };
     #kioskBrowserUrl = "https://hub.nhdhopehouseguthrie.org";
-    kioskBrowserUrl = "file://${./assets/HHG_Christmas_Display.html}";
+    kioskBrowserUrl = "file://${./assets/newyear/index.html}";
   };
   kitchen = {
     network.lan = {
